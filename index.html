@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Meteo — meteorologia atual, galeria fotográfica e previsões de qualquer cidade do mundo, com dados do OpenWeather e imagens da Wikipédia.">
+    <title>Meteo · O tempo em tempo real</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ======================= NAVBAR ======================= -->
+    <nav class="navbar navbar-expand-xl fixed-top" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="bi bi-cloud-sun-fill"></i> Meteo<span>.</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent"
+                    aria-controls="navContent" aria-expanded="false" aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav nav-links flex-row">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#galeria">Galeria</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#previsoes">Previsões</a></li>
+                </ul>
+
+                <form class="nav-search" id="searchForm" role="search" autocomplete="off">
+                    <label for="cityInput" class="visually-hidden">Pesquisar cidade</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                        <input type="search" class="form-control" id="cityInput" placeholder="Pesquisar cidade…"
+                               aria-label="Pesquisar cidade" spellcheck="false">
+                        <button class="search-btn" type="submit" aria-label="Pesquisar">
+                            <i class="bi bi-search search-icon"></i>
+                            <span class="spinner-border spinner-border-sm search-spinner" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="nav-actions">
+                    <button class="btn-geo" id="geoBtn" type="button" title="Usar a minha localização"
+                            aria-label="Usar a minha localização">
+                        <i class="bi bi-crosshair"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======================= ALERTAS ======================= -->
+    <div class="alert-container" id="alertContainer" aria-live="assertive" aria-atomic="true"></div>
+
+    <main>
+        <!-- ======================= HOME ======================= -->
+        <header class="hero" id="home">
+            <div class="hero-bg active" id="heroBgA"
+                 style="background-image:url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&amp;fit=crop&amp;w=1600&amp;q=80')"></div>
+            <div class="hero-bg" id="heroBgB"></div>
+            <div class="hero-overlay"></div>
+
+            <div class="container hero-inner">
+                <div class="weather-card" id="weatherCard" aria-live="polite">
+                    <div class="card-glow" aria-hidden="true"></div>
+
+                    <div class="weather-head">
+                        <div class="weather-heading">
+                            <p class="weather-date" id="localDate">A obter a localização…</p>
+                            <h1 class="city">
+                                <span id="cityName">Meteo</span>
+                                <span class="country" id="countryName">—</span>
+                            </h1>
+                        </div>
+                        <img class="weather-icon" id="weatherIcon"
+                             src="https://openweathermap.org/img/wn/02d@4x.png"
+                             alt="Estado do tempo" width="128" height="128">
+                    </div>
+
+                    <div class="weather-main">
+                        <div class="temp-block">
+                            <span id="temperature">—</span><span class="unit">°C</span>
+                        </div>
+                        <div class="condition-block">
+                            <p class="condition" id="weatherDesc">A carregar o tempo…</p>
+                            <p class="updated" id="updatedAt">A sincronizar com o OpenWeather</p>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <i class="bi bi-thermometer-half stat-icon" aria-hidden="true"></i>
+                            <span class="stat-label">Sensação</span>
+                            <span class="stat-value" id="feelsLike">—</span>
+                        </div>
+                        <div class="stat">
+                            <i class="bi bi-droplet-half stat-icon" aria-hidden="true"></i>
+                            <span class="stat-label">Humidade</span>
+                            <span class="stat-value" id="humidity">—</span>
+                        </div>
+                        <div class="stat">
+                            <i class="bi bi-wind stat-icon" aria-hidden="true"></i>
+                            <span class="stat-label">Vento</span>
+                            <span class="stat-value" id="windSpeed">—</span>
+                        </div>
+                    </div>
+
+                    <div class="sync-row">
+                        <span class="sync-status">
+                            <span class="spinner-border spinner-border-sm" id="syncSpinner" role="status" aria-hidden="true"></span>
+                            <span id="syncText">A sincronizar…</span>
+                        </span>
+                        <span class="source-tag"><i class="bi bi-cloud-check" aria-hidden="true"></i> OpenWeather</span>
+                    </div>
+                </div>
+
+                <p class="hero-hint">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    Pesquisa uma cidade ou usa a tua localização
+                </p>
+            </div>
+
+            <a href="#galeria" class="scroll-cue" aria-label="Ir para a galeria">
+                <span>Explorar</span>
+                <i class="bi bi-chevron-double-down" aria-hidden="true"></i>
+            </a>
+        </header>
+
+        <!-- ======================= GALERIA ======================= -->
+        <section class="section gallery-section" id="galeria">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Galeria</p>
+                        <h2 class="section-title">Um olhar sobre <span class="text-gradient" id="galleryCity">a cidade</span></h2>
+                    </div>
+                    <p class="section-sub">Imagens obtidas em tempo real da Wikipédia e do Wikimedia Commons, sempre que pesquisas uma nova cidade.</p>
+                </div>
+
+                <div id="cityCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel"
+                     data-bs-interval="5500" data-bs-touch="true">
+                    <div class="carousel-indicators">
+                        <button type="button" data-bs-target="#cityCarousel" data-bs-slide-to="0" class="active"
+                                aria-current="true" aria-label="Imagem 1"></button>
+                        <button type="button" data-bs-target="#cityCarousel" data-bs-slide-to="1"
+                                aria-label="Imagem 2"></button>
+                        <button type="button" data-bs-target="#cityCarousel" data-bs-slide-to="2"
+                                aria-label="Imagem 3"></button>
+                    </div>
+
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&amp;fit=crop&amp;w=1600&amp;q=80"
+                                 alt="Vista da cidade" loading="eager">
+                            <div class="carousel-caption">
+                                <p class="slide-city">Meteo</p>
+                                <p class="slide-credit"><i class="bi bi-camera" aria-hidden="true"></i> <span class="credit-text">Wikipédia · Wikimedia Commons</span></p>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&amp;fit=crop&amp;w=1600&amp;q=80"
+                                 alt="Vista da cidade" loading="lazy">
+                            <div class="carousel-caption">
+                                <p class="slide-city">Meteo</p>
+                                <p class="slide-credit"><i class="bi bi-camera" aria-hidden="true"></i> <span class="credit-text">Wikipédia · Wikimedia Commons</span></p>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&amp;fit=crop&amp;w=1600&amp;q=80"
+                                 alt="Vista da cidade" loading="lazy">
+                            <div class="carousel-caption">
+                                <p class="slide-city">Meteo</p>
+                                <p class="slide-credit"><i class="bi bi-camera" aria-hidden="true"></i> <span class="credit-text">Wikipédia · Wikimedia Commons</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="carousel-control-prev" type="button" data-bs-target="#cityCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Anterior</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#cityCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Seguinte</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= PREVISÕES ======================= -->
+        <section class="section forecast-section" id="previsoes">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Previsões</p>
+                        <h2 class="section-title">Próximas <span class="text-gradient">48 horas</span></h2>
+                    </div>
+                    <p class="section-sub">Evolução da temperatura em intervalos de três horas para <strong id="forecastCityLabel">a cidade atual</strong>.</p>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-head">
+                        <span class="chart-title"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Temperatura prevista</span>
+                        <span class="chip" id="forecastRange">—</span>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="forecastChart" aria-label="Gráfico da previsão da temperatura" role="img"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================= FOOTER ======================= -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span><i class="bi bi-cloud-sun" aria-hidden="true"></i> Meteo · <span id="footerYear">2026</span></span>
+            <span>Dados de <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeather</a>,
+                imagens da <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipédia</a>
+                · Gráficos com <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a></span>
+        </div>
+    </footer>
+
+    <noscript>
+        <div class="alert alert-danger m-3">Precisas de ativar o JavaScript para usar a pesquisa, a galeria e as previsões.</div>
+    </noscript>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

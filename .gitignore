@@ -1,0 +1,11 @@
+# Chave local da API (nunca versionar)
+config.js
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
