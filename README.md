@@ -73,6 +73,9 @@ Meteo./
 ├── script.js         → lógica da aplicação, APIs e gráfico
 ├── config.js         → chave local do OpenWeather (ignorado pelo Git)
 ├── config.example.js → modelo para criar o config.js
+├── scripts/
+│   └── build-config.js → gera o config.js durante o build da Vercel
+├── vercel.json       → configuração do build e da pasta de saída
 ├── .gitignore        → impede o envio da chave e de ficheiros locais
 └── README.md         → documentação do projeto
 ```
@@ -182,6 +185,39 @@ python -m http.server 5173
 Depois abrir `http://localhost:5173`.
 
 Também é possível abrir `index.html` diretamente no navegador, embora a geolocalização possa ser bloqueada nesse contexto; nesse caso o site usa automaticamente o Porto.
+
+---
+
+## Deploy na Vercel
+
+O projeto está preparado para ser publicado na Vercel sem colocar a chave no repositório.
+
+O ficheiro `vercel.json` define:
+
+- **Build Command:** `node scripts/build-config.js`
+- **Output Directory:** `dist`
+
+Durante o build, o script `scripts/build-config.js`:
+
+1. Copia `index.html`, `style.css` e `script.js` para `dist/`.
+2. Lê a variável de ambiente `OPENWEATHER_API_KEY`.
+3. Gera `dist/config.js` com a chave.
+4. Publica a pasta `dist/`.
+
+### Configurar a chave na Vercel
+
+No painel do projeto:
+
+1. Abrir **Settings → Environment Variables**.
+2. Criar a variável:
+   - **Name:** `OPENWEATHER_API_KEY`
+   - **Value:** a chave do OpenWeather
+   - **Environments:** Production, Preview e Development
+3. Guardar e fazer **Redeploy** (Deployments → ⋯ → Redeploy).
+
+Sem essa variável, a Vercel publica o site, mas o `config.js` fica sem chave e o browser mostra o erro *“A chave da API do OpenWeather não é válida.”*.
+
+A chave nunca é escrita no repositório: `config.js` é local e `dist/` é gerado apenas no build.
 
 ---
 

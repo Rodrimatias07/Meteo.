@@ -1,6 +1,12 @@
 # Chave local da API (nunca versionar)
 config.js
 
+# Saída do build da Vercel
+dist/
+
+# Dependências
+node_modules/
+
 # Sistema operativo
 Thumbs.db
 Desktop.ini
